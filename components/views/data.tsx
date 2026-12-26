@@ -13,7 +13,7 @@ const MODEL: [string, string][] = [
   ["denials", "request_id, reason, letter_deadline, suggested_path, draft"], ["audit_log", "actor_role, action, entity, entity_id, before, after, time, prev_hash, hash"], ["eval_cases", "request_id, expected_decision, expected_risk, actual, passed, run_at"],
 ];
 const LINE = [["Note", "Synthetic text in English or Spanish"], ["Field and quote", "Extracted value with the exact words behind it"], ["Rule", "Versioned rule record that used the field"], ["Decision", "Outcome, risk points, confidence and engine"], ["Human action", "Confirm, override, submit or appeal"], ["Audit log", "Hash-linked entry without note text"]];
-const STORE = { supabase: "Saved in this browser and in the demo database (Supabase).", browser: "Saved in this browser only.", memory: "Kept in memory only, because this browser blocks storage. It is lost when you close the tab." };
+const STORE = { checking: "Checking where your copy is saved.", supabase: "Saved in this browser and in the demo database (Supabase).", browser: "Saved in this browser only.", memory: "Kept in memory only, because this browser blocks storage. It is lost when you close the tab." };
 export function DataView() {
   const s = useStore(); const [ask, setAsk] = useState(false);
   return <Page title="Data" intro="What is stored, where it came from, and how to take it with you or delete it."><div className="space-y-8">

@@ -25,7 +25,7 @@ function Body({ db }: { db: DB }) {
   const c = completeness(db);
   return <><section className="panel mb-6 grid gap-6 p-5 sm:grid-cols-2 sm:p-6" aria-label="Success measures">
       <div><h2 className="text-base">Complete records and documents</h2><p className="num mt-1 text-4xl font-bold">{c.pct}%</p><p className="num text-[0.9375rem] text-muted-foreground">{c.ok} of {c.total} requests. Sample data. Target: 95%, from an assumed 70%.</p></div>
-      <div><h2 className="text-base">Preparation time per request</h2><p className="num mt-1 text-4xl font-bold">6 min</p><p className="text-[0.9375rem] text-muted-foreground">Target, from an estimated 18 minutes. Not measured yet.</p></div></section>
+      <div><h2 className="text-base">Preparation time per request</h2><p className="num mt-1 text-4xl font-bold">Target: 6 min</p><p className="text-[0.9375rem] text-muted-foreground">From an estimated 18 minutes. Not measured yet.</p></div></section>
     <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter by time left">{F.map(([k, label]) => <Button key={k} variant={f === k ? "default" : "outline"} aria-pressed={f === k} onClick={() => setF(k)}>{label} <span className="num">{n(k)}</span></Button>)}</div>
     <p className="num mb-3 text-muted-foreground" aria-live="polite" data-testid="showing">Showing {shown.length} of {rows.length} submitted requests.</p>
     {shown.length ? <ul className="panel divide-y" data-testid="board">{shown.map((x) => <Row key={x.r.id} db={db} r={x.r} c={x.c} />)}</ul> : <p className="panel p-6 text-muted-foreground">No requests match this filter.</p>}

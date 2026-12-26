@@ -14,16 +14,16 @@ class Guard extends Component<{ children: ReactNode; fallback: ReactNode }, { ba
 }
 /** Loads after the text, pauses off screen, and stays a still drawing without WebGL or with reduced motion. */
 export function BrainHero() {
-  const box = useRef<HTMLDivElement>(null); const [mode, setMode] = useState<null | number>(null); const [visible, setVisible] = useState(true); const [step, setStep] = useState(2);
+  const box = useRef<HTMLDivElement>(null); const [mode, setMode] = useState<null | number>(null); const [visible, setVisible] = useState(true); const [step, setStep] = useState(2); const [ready, setReady] = useState(false);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const start = () => { try { const c = document.createElement("canvas"); const gl = c.getContext("webgl2"); if (!gl) return; gl.getExtension("WEBGL_lose_context")?.loseContext(); setStep(0); setMode(innerWidth < 768 ? 2000 : 6000); } catch { /* still drawing stays */ } };
+    const start = () => { try { const c = document.createElement("canvas"); const gl = c.getContext("webgl2"); if (!gl) return; gl.getExtension("WEBGL_lose_context")?.loseContext(); setMode(innerWidth < 768 ? 2000 : 6000); } catch { /* still drawing stays */ } };
     const t = setTimeout(start, 600);
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting)); if (box.current) io.observe(box.current);
     return () => { clearTimeout(t); io.disconnect(); };
   }, []);
   const still = <div className="flex h-full items-center justify-center p-10"><Slice /></div>;
-  return <div ref={box} className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#0d2422] text-white lg:aspect-[5/6]" data-hero={mode ? "3d" : "still"}>
-    <div className="absolute inset-0 bottom-14">{mode ? <Guard fallback={still}><Scene count={mode} running={visible} onStep={setStep} /></Guard> : still}</div>
+  return <div ref={box} className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#0d2422] text-white lg:aspect-[5/6]" data-hero={ready ? "3d" : "still"}>
+    <div className="absolute inset-0 bottom-14">{mode && <Guard fallback={still}><Scene count={mode} running={visible} onStep={(n) => { setReady(true); setStep(n); }} /></Guard>}{!ready && <div className="absolute inset-0">{still}</div>}</div>
     <ol className="absolute inset-x-0 bottom-0 grid h-14 grid-cols-3 border-t border-white/15 text-center text-sm">{LABELS.map((l, i) => <li key={l} className={cn("flex items-center justify-center px-1 transition-colors duration-150", i <= step ? "text-white" : "text-white/60", i === step && "font-semibold")}>{l}</li>)}</ol></div>;
 }

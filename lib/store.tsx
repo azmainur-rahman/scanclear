@@ -23,7 +23,7 @@ function useStoreValue() {
   const [deleted, setDeleted] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [aiOn, setAiOn] = useState(false);
-  const [storage, setStorage] = useState<"supabase" | "browser" | "memory">("browser");
+  const [storage, setStorage] = useState<"checking" | "supabase" | "browser" | "memory">("checking");
   const ref = useRef<DB | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chain = useRef<Promise<unknown>>(Promise.resolve());

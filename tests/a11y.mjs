@@ -1,0 +1,9 @@
+// WCAG A and AA scan of every route at two widths. Usage: node tests/a11y.mjs <base-url>
+import { chromium } from "@playwright/test"; import { readFileSync } from "node:fs";
+const base = process.argv[2] ?? "http://localhost:3000", axe = readFileSync(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
+const routes = ["/", "/app", "/app/intake", "/app/check", "/app/review", "/app/packet", "/app/dashboard", "/app/denials", "/features", "/admin", "/data", "/security", "/architecture", "/audit", "/presentation", "/pitchdeck", "/launch"];
+const click = { "/app/intake": "Read note", "/app/check": "Check request", "/app/denials": "Suggest response", "/audit": "Run tests" };
+const b = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined, args: process.env.HOST_RULES ? [`--host-resolver-rules=${process.env.HOST_RULES}`] : [] }); let bad = 0; const q = routes.flatMap((r) => [[r, 1280], [r, 375]]);
+await Promise.all(Array.from({ length: 5 }, async () => { while (q.length) { const [r, w] = q.shift(); const p = await b.newPage({ viewport: { width: w, height: 850 }, reducedMotion: "reduce" }); await p.goto(base + r); await p.waitForTimeout(700); if (click[r]) { await p.getByRole("button", { name: click[r], exact: true }).click(); await p.waitForTimeout(500); }
+  await p.evaluate(axe); const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] })).violations.map((x) => `${x.id}: ${x.nodes.length}x ${x.nodes[0].target} ${x.nodes[0].failureSummary.split("\n")[1]}`)); if (v.length) { bad++; console.log(r, w, v.join("\n   ")); } await p.close(); } }));
+await b.close(); console.log(`a11y: ${routes.length * 2 - bad} of ${routes.length * 2} page views without WCAG A/AA violations`); process.exit(bad ? 1 : 0);
