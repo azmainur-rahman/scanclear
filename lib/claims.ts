@@ -1,0 +1,18 @@
+import record from "./build-record.json";
+import type { Role } from "./types";
+export interface BuildRecord { tested_url: string | null; run_at: string | null; claims: Record<string, { passed: boolean; ms: number }>; routes: { checked: number; passed: number }; rule_cases: string | null; rounds: { round: string; found: string; fixed: string }[]; published: { when: string; what: string }[]; not_checked: string[] }
+export const RECORD = record as unknown as BuildRecord;
+export interface Claim { id: string; name: string; where: string; href: string; role: Role; act: string; see: string; solves: string }
+export const CLAIMS: Claim[] = [
+  { id: "F1", name: "AI note reader", where: "/app/intake", href: "/app/intake?id=S04", role: "coordinator", act: "Choose sample S04, click \"Read note\"", see: "Diagnosis, CPT, therapy days (21) and missing items as fields, each with the quoted words from the note", solves: "Hidden evidence" },
+  { id: "F2", name: "Eligibility and document check", where: "/app/check", href: "/app/check?id=S05", role: "coordinator", act: "Choose S05, click \"Check request\"", see: "\"Coverage inactive\", rule R01 and a checklist of documents present or missing", solves: "Avoidable denials" },
+  { id: "F3", name: "Denial risk with reasons", where: "/app/check", href: "/app/check?id=S04", role: "coordinator", act: "Choose S04, click \"Check request\"", see: "Risk 45, Medium, with +15 R04 and +25 R05 and the exact fix for each", solves: "Finding problems after denial" },
+  { id: "F4", name: "Clinician escalation", where: "/app/review", href: "/app/review?id=S07", role: "clinician", act: "Open S07, click \"Confirm expedited\" or \"Override\" with a reason", see: "Status changes, the clock becomes 72 hours when confirmed as expedited, and a new line appears at /audit", solves: "Urgent cases stuck in a queue" },
+  { id: "F5", name: "Payer packet and messages", where: "/app/packet", href: "/app/packet?id=S01", role: "coordinator", act: "Choose S01, click \"Draft packet\", then \"Submit (simulated)\"", see: "A medical necessity letter citing only facts in the note, a Copy button and status SUBMITTED", solves: "Retyping and phone calls" },
+  { id: "F6", name: "Deadline board", where: "/app/dashboard", href: "/app/dashboard", role: "coordinator", act: "Click the \"Due in 24 hours\" filter", see: "The list and counts update, with time left on each request", solves: "Missed deadlines" },
+  { id: "F7", name: "Denial response", where: "/app/denials", href: "/app/denials?denial=D01", role: "coordinator", act: "Open D01, click \"Suggest response\"", see: "Resubmit, P2P or appeal with a reason, plus an editable draft and the deadline from the letter", solves: "Abandoned denials" },
+  { id: "F8", name: "Admin rule control", where: "/admin", href: "/admin", role: "admin", act: "Change the R04 threshold from 42 to 14 and save, then check S04", see: "Risk drops from 45 to 30, and /audit shows the old and new value", solves: "Payer rules that change" },
+  { id: "F9", name: "Live AI self-test", where: "/audit", href: "/audit", role: "admin", act: "Click \"Run tests\"", see: "14 cases run now with expected, actual and pass or fail", solves: "Trust in AI" },
+  { id: "F10", name: "Tamper-evident audit", where: "/audit", href: "/audit#log", role: "admin", act: "Click \"Verify log\", then \"Simulate tampering\"", see: "\"Log intact\", then \"Broken at entry N\" with that entry in red; \"Restore\" repairs the demo copy", solves: "Proving who decided what" },
+];
+export const claimStatus = (id: string) => { const c = RECORD.claims[id]; return !c ? "Not run" : c.passed ? "Built" : "Not built"; };
